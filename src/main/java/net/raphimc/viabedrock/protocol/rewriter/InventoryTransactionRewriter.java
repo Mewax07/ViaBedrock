@@ -15,36 +15,36 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.raphimc.viabedrock.experimental.rewriter;
+package net.raphimc.viabedrock.protocol.rewriter;
 
 import com.viaversion.viaversion.api.connection.StoredObject;
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.type.Type;
-import net.raphimc.viabedrock.experimental.model.inventory.BedrockInventoryTransaction;
-import net.raphimc.viabedrock.experimental.model.inventory.InventoryActionData;
-import net.raphimc.viabedrock.experimental.types.inventory.InventoryActionDataType;
-import net.raphimc.viabedrock.experimental.types.inventory.InventoryTransactionPacketType;
+import net.raphimc.viabedrock.protocol.model.BedrockInventoryTransaction;
+import net.raphimc.viabedrock.protocol.model.InventoryActionData;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
 import net.raphimc.viabedrock.protocol.types.array.ArrayType;
+import net.raphimc.viabedrock.protocol.types.inventory.InventoryActionDataType;
+import net.raphimc.viabedrock.protocol.types.inventory.InventoryTransactionPacketType;
 
 public class InventoryTransactionRewriter extends StoredObject {
 
-    private final Type<BedrockInventoryTransaction> inventoryTransactionType;
-    private final Type<InventoryActionData[]> inventoryActionDataType;
+	private final Type<BedrockInventoryTransaction> inventoryTransactionType;
+	private final Type<InventoryActionData[]> inventoryActionDataType;
 
-    public InventoryTransactionRewriter(final UserConnection user) {
-        super(user);
+	public InventoryTransactionRewriter(final UserConnection user) {
+		super(user);
 
-        this.inventoryActionDataType = new ArrayType<>(new InventoryActionDataType(user), BedrockTypes.UNSIGNED_VAR_INT);
-        this.inventoryTransactionType = new InventoryTransactionPacketType(user, inventoryActionDataType);
-    }
+		this.inventoryActionDataType = new ArrayType<>(new InventoryActionDataType(user), BedrockTypes.UNSIGNED_VAR_INT);
+		this.inventoryTransactionType = new InventoryTransactionPacketType(user, inventoryActionDataType);
+	}
 
-    public Type<BedrockInventoryTransaction> getInventoryTransactionType() {
-        return inventoryTransactionType;
-    }
+	public Type<BedrockInventoryTransaction> getInventoryTransactionType() {
+		return inventoryTransactionType;
+	}
 
-    public Type<InventoryActionData[]> getInventoryActionDataType() {
-        return inventoryActionDataType;
-    }
+	public Type<InventoryActionData[]> getInventoryActionDataType() {
+		return inventoryActionDataType;
+	}
 
 }

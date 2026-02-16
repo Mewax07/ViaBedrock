@@ -15,18 +15,17 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.raphimc.viabedrock.experimental.types.inventory;
+package net.raphimc.viabedrock.protocol.types.inventory;
 
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.type.Type;
 import io.netty.buffer.ByteBuf;
-import net.raphimc.viabedrock.experimental.model.inventory.BedrockInventoryTransaction;
-import net.raphimc.viabedrock.experimental.model.inventory.InventoryActionData;
-import net.raphimc.viabedrock.experimental.model.inventory.InventoryTransactionData;
-import net.raphimc.viabedrock.experimental.model.inventory.LegacySetItemSlotData;
-import net.raphimc.viabedrock.experimental.types.ExperimentalBedrockTypes;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.ItemUseInventoryTransaction_TriggerType;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.*;
+import net.raphimc.viabedrock.protocol.model.BedrockInventoryTransaction;
+import net.raphimc.viabedrock.protocol.model.InventoryActionData;
+import net.raphimc.viabedrock.protocol.model.InventoryTransactionData;
+import net.raphimc.viabedrock.protocol.model.LegacySetItemSlotData;
 import net.raphimc.viabedrock.protocol.rewriter.ItemRewriter;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
 
@@ -52,7 +51,7 @@ public class InventoryTransactionPacketType extends Type<BedrockInventoryTransac
         int legacyRequestId = BedrockTypes.VAR_INT.read(buffer);
         LegacySetItemSlotData[] legacySlots = new LegacySetItemSlotData[0];
         if (legacyRequestId != 0) {
-            legacySlots = ExperimentalBedrockTypes.LEGACY_SET_ITEM_SLOT_DATA.read(buffer);
+            legacySlots = BedrockTypes.LEGACY_SET_ITEM_SLOT_DATA.read(buffer);
         }
         ComplexInventoryTransaction_Type type = ComplexInventoryTransaction_Type.getByValue(BedrockTypes.UNSIGNED_VAR_INT.read(buffer));
         InventoryActionData[] actions = inventoryActionDataType.read(buffer);
@@ -98,7 +97,7 @@ public class InventoryTransactionPacketType extends Type<BedrockInventoryTransac
         }
         BedrockTypes.VAR_INT.write(buffer, bedrockInventoryTransaction.legacyRequestId());
         if (bedrockInventoryTransaction.legacyRequestId() != 0) {
-            ExperimentalBedrockTypes.LEGACY_SET_ITEM_SLOT_DATA.write(buffer, bedrockInventoryTransaction.legacySlots().toArray(new LegacySetItemSlotData[0]));
+            BedrockTypes.LEGACY_SET_ITEM_SLOT_DATA.write(buffer, bedrockInventoryTransaction.legacySlots().toArray(new LegacySetItemSlotData[0]));
         }
         BedrockTypes.UNSIGNED_VAR_INT.write(buffer, bedrockInventoryTransaction.transactionType().getValue());
         if (bedrockInventoryTransaction.actions() != null) { //TODO: Make actions list Optional

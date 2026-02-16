@@ -15,17 +15,30 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.raphimc.viabedrock.experimental.types;
+package net.raphimc.viabedrock.protocol.types.inventory;
 
 import com.viaversion.viaversion.api.type.Type;
-import net.raphimc.viabedrock.experimental.model.inventory.*;
-import net.raphimc.viabedrock.experimental.types.inventory.*;
+import io.netty.buffer.ByteBuf;
+import net.raphimc.viabedrock.protocol.model.LegacySetItemSlotData;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
-import net.raphimc.viabedrock.protocol.types.array.ArrayType;
 
-public class ExperimentalBedrockTypes {
+public class LegacySetItemSlotDataType extends Type<LegacySetItemSlotData> {
 
-    public static final Type<LegacySetItemSlotData[]> LEGACY_SET_ITEM_SLOT_DATA = new ArrayType<>(new LegacySetItemSlotDataType(), BedrockTypes.UNSIGNED_VAR_INT);
-    public static final Type<InventorySource> INVENTORY_SOURCE = new InventorySourcePacketType();
+    public LegacySetItemSlotDataType() {
+        super(LegacySetItemSlotData.class);
+    }
 
+    @Override
+    public LegacySetItemSlotData read(ByteBuf buffer) {
+        final byte containerId = buffer.readByte();
+        final byte[] slots = BedrockTypes.BYTE_ARRAY.read(buffer);
+
+        return new LegacySetItemSlotData(containerId, slots);
+    }
+
+    @Override
+    public void write(ByteBuf buffer, LegacySetItemSlotData value) {
+        buffer.writeByte(value.containerId());
+        BedrockTypes.BYTE_ARRAY.write(buffer, value.slots());
+    }
 }

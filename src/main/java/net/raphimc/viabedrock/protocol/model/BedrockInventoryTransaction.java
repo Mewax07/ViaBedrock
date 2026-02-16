@@ -15,30 +15,17 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.raphimc.viabedrock.experimental.storage;
+package net.raphimc.viabedrock.protocol.model;
 
-import com.viaversion.viaversion.api.connection.StoredObject;
-import com.viaversion.viaversion.api.connection.UserConnection;
-import net.raphimc.viabedrock.experimental.model.map.MapObject;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ComplexInventoryTransaction_Type;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 
-public class MapTracker extends StoredObject {
-
-    private final Map<Long, MapObject> mapObjects = new HashMap<>();
-    private int nextMapId = 0;
-
-    public MapTracker(UserConnection user) {
-        super(user);
-    }
-
-    public Map<Long, MapObject> getMapObjects() {
-        return mapObjects;
-    }
-
-    public int getNextMapId() {
-        return nextMapId++;
-    }
-
+public record BedrockInventoryTransaction(
+		int legacyRequestId,
+		List<LegacySetItemSlotData> legacySlots,
+		List<InventoryActionData> actions,
+		ComplexInventoryTransaction_Type transactionType,
+		InventoryTransactionData transactionData
+) {
 }

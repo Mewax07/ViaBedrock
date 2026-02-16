@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.raphimc.viabedrock.experimental.model.map;
+package net.raphimc.viabedrock.protocol.model;
 
 import com.viaversion.viaversion.api.minecraft.BlockPosition;
 
@@ -51,8 +51,8 @@ public class MapObject {
     }
 
     public MapObject(long id, byte dimension, boolean locked, BlockPosition origin, List<Long> trackedEntities,
-                     byte scale, List<MapTrackedObject> trackedObjects, List<MapDecoration> decorations,
-                     int width, int height, int xOffset, int yOffset, int[] colors, int java_id) {
+					 byte scale, List<MapTrackedObject> trackedObjects, List<MapDecoration> decorations,
+					 int width, int height, int xOffset, int yOffset, int[] colors, int java_id) {
         this.id = id;
         this.dimension = dimension;
         this.locked = locked;

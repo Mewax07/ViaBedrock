@@ -15,13 +15,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.raphimc.viabedrock.experimental.util;
+package net.raphimc.viabedrock.protocol.util;
 
-import com.viaversion.viaversion.api.connection.StoredObject;
-import com.viaversion.viaversion.api.connection.UserConnection;
-import net.raphimc.viabedrock.experimental.model.map.MapColor;
+import net.raphimc.viabedrock.protocol.model.MapColor;
 
-import java.awt.Color;
+import java.awt.*;
 import java.util.Arrays;
 
 public class JavaMapPaletteUtil {

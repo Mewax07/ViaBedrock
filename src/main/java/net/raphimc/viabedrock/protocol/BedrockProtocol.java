@@ -38,7 +38,6 @@ import io.netty.buffer.ByteBufUtil;
 import net.raphimc.viabedrock.ViaBedrock;
 import net.raphimc.viabedrock.api.protocol.StatelessTransitionProtocol;
 import net.raphimc.viabedrock.api.util.PacketFactory;
-import net.raphimc.viabedrock.experimental.ExperimentalFeatures;
 import net.raphimc.viabedrock.platform.ViaBedrockConfig;
 import net.raphimc.viabedrock.protocol.data.BedrockMappingData;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.PlayStatus;
@@ -47,6 +46,7 @@ import net.raphimc.viabedrock.protocol.provider.BlobCacheProvider;
 import net.raphimc.viabedrock.protocol.provider.NettyPipelineProvider;
 import net.raphimc.viabedrock.protocol.provider.ResourcePackProvider;
 import net.raphimc.viabedrock.protocol.provider.SkinProvider;
+import net.raphimc.viabedrock.protocol.rewriter.InventoryTransactionRewriter;
 import net.raphimc.viabedrock.protocol.storage.*;
 import net.raphimc.viabedrock.protocol.task.*;
 
@@ -103,10 +103,6 @@ public class BedrockProtocol extends StatelessTransitionProtocol<ClientboundBedr
         WorldEffectPackets.register(this);
         UnhandledPackets.register(this);
 
-        if (ViaBedrock.getConfig().shouldEnableExperimentalFeatures()) {
-            ExperimentalFeatures.registerPacketTranslators(this);
-        }
-
         // Fallback for unhandled packets (Temporary)
         for (ClientboundBedrockPackets packet : this.unmappedClientboundPacketType.getEnumConstants()) {
             if (!this.hasRegisteredClientbound(packet)) {
@@ -136,10 +132,6 @@ public class BedrockProtocol extends StatelessTransitionProtocol<ClientboundBedr
         Via.getPlatform().runRepeatingSync(new BlobCacheTickTask(), 2L);
         Via.getPlatform().runRepeatingSync(new EntityTrackerTickTask(), 1L);
         Via.getPlatform().runRepeatingSync(new InventoryTrackerTickTask(), 1L);
-
-        if (ViaBedrock.getConfig().shouldEnableExperimentalFeatures()) {
-            ExperimentalFeatures.registerTasks();
-        }
     }
 
     @Override
@@ -152,10 +144,8 @@ public class BedrockProtocol extends StatelessTransitionProtocol<ClientboundBedr
         user.put(new PlayerListStorage());
         user.put(new ScoreboardTracker());
         user.put(new InventoryTracker(user));
-
-        if (ViaBedrock.getConfig().shouldEnableExperimentalFeatures()) {
-            ExperimentalFeatures.registerStorages(user);
-        }
+        user.put(new InventoryTransactionRewriter(user));
+        user.put(new MapTracker(user));
     }
 
     @Override

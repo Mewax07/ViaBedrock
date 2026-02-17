@@ -18,8 +18,10 @@
 package net.raphimc.viabedrock.api.model.container.player;
 
 import com.viaversion.viaversion.api.connection.UserConnection;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerEnumName;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerID;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerType;
+import net.raphimc.viabedrock.protocol.model.FullContainerName;
 
 public class ArmorContainer extends InventorySubContainer {
 
@@ -28,8 +30,18 @@ public class ArmorContainer extends InventorySubContainer {
     }
 
     @Override
-    public int javaSlot(final int slot) {
-        return 5 + slot;
+    public FullContainerName getFullContainerName(int slot) {
+        return new FullContainerName(ContainerEnumName.ArmorContainer, null);
+    }
+
+    @Override
+    public int javaSlot(final int bedrockSlot) {
+        return 5 + bedrockSlot;
+    }
+
+    @Override
+    public int bedrockSlot(final int javaSlot) {
+        return javaSlot - 5;
     }
 
 }

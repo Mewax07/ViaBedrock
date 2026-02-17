@@ -19,7 +19,7 @@ package net.raphimc.viabedrock.protocol.storage;
 
 import com.viaversion.viaversion.api.connection.StoredObject;
 import com.viaversion.viaversion.api.connection.UserConnection;
-import net.raphimc.viabedrock.protocol.model.MapObject;
+import net.raphimc.viabedrock.api.model.map.MapObject;
 
 import java.util.HashMap;
 import java.util.Map;

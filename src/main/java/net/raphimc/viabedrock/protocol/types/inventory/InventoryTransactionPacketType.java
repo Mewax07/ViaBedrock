@@ -22,10 +22,10 @@ import com.viaversion.viaversion.api.type.Type;
 import io.netty.buffer.ByteBuf;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.ItemUseInventoryTransaction_TriggerType;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.*;
-import net.raphimc.viabedrock.protocol.model.BedrockInventoryTransaction;
-import net.raphimc.viabedrock.protocol.model.InventoryActionData;
-import net.raphimc.viabedrock.protocol.model.InventoryTransactionData;
-import net.raphimc.viabedrock.protocol.model.LegacySetItemSlotData;
+import net.raphimc.viabedrock.api.model.inventory.BedrockInventoryTransaction;
+import net.raphimc.viabedrock.api.model.inventory.InventoryActionData;
+import net.raphimc.viabedrock.api.model.inventory.InventoryTransactionData;
+import net.raphimc.viabedrock.api.model.inventory.LegacySetItemSlotData;
 import net.raphimc.viabedrock.protocol.rewriter.ItemRewriter;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
 

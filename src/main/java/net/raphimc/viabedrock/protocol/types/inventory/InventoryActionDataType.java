@@ -21,8 +21,8 @@ import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.type.Type;
 import io.netty.buffer.ByteBuf;
 import net.raphimc.viabedrock.protocol.model.BedrockItem;
-import net.raphimc.viabedrock.protocol.model.InventoryActionData;
-import net.raphimc.viabedrock.protocol.model.InventorySource;
+import net.raphimc.viabedrock.api.model.inventory.InventoryActionData;
+import net.raphimc.viabedrock.api.model.inventory.InventorySource;
 import net.raphimc.viabedrock.protocol.rewriter.ItemRewriter;
 import net.raphimc.viabedrock.protocol.types.BedrockTypes;
 

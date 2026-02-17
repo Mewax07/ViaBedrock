@@ -15,7 +15,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.raphimc.viabedrock.protocol.model;
+package net.raphimc.viabedrock.api.model.inventory;
 
-public record InventoryActionData(InventorySource source, int slot, BedrockItem fromItem, BedrockItem toItem) {
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.TextProcessingEventOrigin;
+
+import java.util.List;
+
+public record ItemStackRequestInfo(int requestId, List<ItemStackRequestAction> actions, List<String> toFilter, TextProcessingEventOrigin origin) {
 }

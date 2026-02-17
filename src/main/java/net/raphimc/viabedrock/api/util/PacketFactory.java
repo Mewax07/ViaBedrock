@@ -28,6 +28,7 @@ import com.viaversion.viaversion.libs.gson.JsonNull;
 import com.viaversion.viaversion.protocols.v1_21_9to1_21_11.packet.ClientboundPackets1_21_11;
 import net.raphimc.viabedrock.api.model.container.Container;
 import net.raphimc.viabedrock.api.model.entity.Entity;
+import net.raphimc.viabedrock.api.model.inventory.ItemStackRequestInfo;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.ServerboundBedrockPackets;
 import net.raphimc.viabedrock.protocol.data.BedrockMappingData;
@@ -145,12 +146,10 @@ public class PacketFactory {
         startItemUseOn.sendToServer(BedrockProtocol.class);
     }
 
-    public static void writeJavaDisconnect(final PacketWrapper wrapper, final String reason) {
-        switch (wrapper.getPacketType().state()) {
-            case LOGIN -> wrapper.write(Types.COMPONENT, reason != null ? TextUtil.stringToGson(reason) : JsonNull.INSTANCE);
-            case CONFIGURATION, PLAY -> wrapper.write(Types.TAG, reason != null ? TextUtil.stringToNbt(reason) : null);
-            default -> throw new IllegalStateException("Unexpected state: " + wrapper.getPacketType().state());
-        }
+    public static void sendBedrockInventoryRequest(final UserConnection user, ItemStackRequestInfo[] info) {
+        final PacketWrapper inventoryRequest = PacketWrapper.create(ServerboundBedrockPackets.ITEM_STACK_REQUEST, user);
+        inventoryRequest.write(BedrockTypes.ITEM_STACK_REQUESTS, info);
+        inventoryRequest.sendToServer(BedrockProtocol.class);
     }
 
     public static void writeJavaContainerSetContent(final PacketWrapper wrapper, final Container container) {
@@ -158,6 +157,14 @@ public class PacketFactory {
         wrapper.write(Types.VAR_INT, 0); // revision
         wrapper.write(VersionedTypes.V1_21_11.itemArray, container.getJavaItems()); // items
         wrapper.write(VersionedTypes.V1_21_11.item, wrapper.user().get(InventoryTracker.class).getHudContainer().getJavaItem(0)); // cursor item
+    }
+
+    public static void writeJavaDisconnect(final PacketWrapper wrapper, final String reason) {
+        switch (wrapper.getPacketType().state()) {
+            case LOGIN -> wrapper.write(Types.COMPONENT, reason != null ? TextUtil.stringToGson(reason) : JsonNull.INSTANCE);
+            case CONFIGURATION, PLAY -> wrapper.write(Types.TAG, reason != null ? TextUtil.stringToNbt(reason) : null);
+            default -> throw new IllegalStateException("Unexpected state: " + wrapper.getPacketType().state());
+        }
     }
 
     public static void writeJavaLevelParticles(final PacketWrapper wrapper, final Position3f position, final BedrockMappingData.JavaParticle particle) {

@@ -15,39 +15,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.raphimc.viabedrock.protocol.model;
+package net.raphimc.viabedrock.api.model.map;
 
-import com.viaversion.viaversion.api.minecraft.BlockPosition;
-
-public class MapTrackedObject {
-    private final Type type;
-    private long entityId;
-    private BlockPosition position;
-
-    public MapTrackedObject(long entityId) {
-        this.type = Type.ENTITY;
-        this.entityId = entityId;
-    }
-
-    public MapTrackedObject(BlockPosition position) {
-        this.type = Type.BLOCK;
-        this.position = position;
-    }
-
-    public Type getType() {
-        return type;
-    }
-
-    public long getEntityId() {
-        return entityId;
-    }
-
-    public BlockPosition getPosition() {
-        return position;
-    }
-
-    public enum Type {
-        ENTITY,
-        BLOCK
-    }
-}
+public record MapDecoration(int image, int rotation, int xOffset, int yOffset, String label, int color) {}

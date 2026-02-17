@@ -145,6 +145,7 @@ public class BedrockProtocol extends StatelessTransitionProtocol<ClientboundBedr
         user.put(new ScoreboardTracker());
         user.put(new InventoryTracker(user));
         user.put(new InventoryTransactionRewriter(user));
+        user.put(new InventoryRequestTracker(user));
         user.put(new MapTracker(user));
     }
 

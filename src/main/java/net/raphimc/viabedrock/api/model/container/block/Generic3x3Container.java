@@ -15,18 +15,25 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.raphimc.viabedrock.api.model.container;
+package net.raphimc.viabedrock.api.model.container.block;
 
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.minecraft.BlockPosition;
 import com.viaversion.viaversion.libs.mcstructs.text.TextComponent;
+import net.raphimc.viabedrock.api.model.container.Container;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerEnumName;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerType;
 import net.raphimc.viabedrock.protocol.data.generated.bedrock.CustomBlockTags;
+import net.raphimc.viabedrock.protocol.model.FullContainerName;
 
-public class ChestContainer extends Container {
+public class Generic3x3Container extends Container {
 
-    public ChestContainer(final UserConnection user, final byte containerId, final TextComponent title, final BlockPosition position, final int size) {
-        super(user, containerId, ContainerType.CONTAINER, title, position, size, CustomBlockTags.CHEST, CustomBlockTags.TRAPPED_CHEST);
+    public Generic3x3Container(UserConnection user, byte containerId, ContainerType type, TextComponent title, BlockPosition position) {
+        super(user, containerId, type, title, position, 9, CustomBlockTags.DISPENSER, CustomBlockTags.DROPPER);
     }
 
+    @Override
+    public FullContainerName getFullContainerName(int slot) {
+        return new FullContainerName(ContainerEnumName.LevelEntityContainer, null);
+    }
 }

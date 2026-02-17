@@ -15,17 +15,11 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package net.raphimc.viabedrock.protocol.model;
+package net.raphimc.viabedrock.api.model.inventory;
 
-import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ComplexInventoryTransaction_Type;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ItemStackNetResult;
 
 import java.util.List;
 
-public record BedrockInventoryTransaction(
-		int legacyRequestId,
-		List<LegacySetItemSlotData> legacySlots,
-		List<InventoryActionData> actions,
-		ComplexInventoryTransaction_Type transactionType,
-		InventoryTransactionData transactionData
-) {
+public record ItemStackResponseInfo(ItemStackNetResult result, int requestId, List<ItemStackResponseContainerInfo> containers) {
 }

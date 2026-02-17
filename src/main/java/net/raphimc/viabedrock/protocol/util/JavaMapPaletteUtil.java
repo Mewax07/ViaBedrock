@@ -17,7 +17,7 @@
  */
 package net.raphimc.viabedrock.protocol.util;
 
-import net.raphimc.viabedrock.protocol.model.MapColor;
+import net.raphimc.viabedrock.api.model.map.MapColor;
 
 import java.awt.*;
 import java.util.Arrays;

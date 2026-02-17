@@ -27,10 +27,13 @@ import com.viaversion.viaversion.protocols.v1_21_9to1_21_11.packet.ClientboundPa
 import net.raphimc.viabedrock.api.model.container.Container;
 import net.raphimc.viabedrock.protocol.BedrockProtocol;
 import net.raphimc.viabedrock.protocol.ServerboundBedrockPackets;
+import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerEnumName;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerID;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.ContainerType;
 import net.raphimc.viabedrock.protocol.data.enums.bedrock.generated.InteractPacket_Action;
+import net.raphimc.viabedrock.protocol.data.enums.java.generated.ClickType;
 import net.raphimc.viabedrock.protocol.model.BedrockItem;
+import net.raphimc.viabedrock.protocol.model.FullContainerName;
 import net.raphimc.viabedrock.protocol.rewriter.ItemRewriter;
 import net.raphimc.viabedrock.protocol.storage.EntityTracker;
 import net.raphimc.viabedrock.protocol.storage.InventoryTracker;
@@ -38,105 +41,151 @@ import net.raphimc.viabedrock.protocol.types.BedrockTypes;
 
 public class InventoryContainer extends Container {
 
-    private byte selectedHotbarSlot = 0;
+	private byte selectedHotbarSlot = 0;
 
-    public InventoryContainer(final UserConnection user) {
-        super(user, (byte) ContainerID.CONTAINER_ID_INVENTORY.getValue(), ContainerType.INVENTORY, null, null, 36);
-    }
+	public InventoryContainer(final UserConnection user) {
+		super(user, (byte) ContainerID.CONTAINER_ID_INVENTORY.getValue(), ContainerType.INVENTORY, null, null, 36);
+	}
 
-    public InventoryContainer(final UserConnection user, final byte containerId, final BlockPosition position, final InventoryContainer inventoryContainer) {
-        super(user, containerId, inventoryContainer.type, inventoryContainer.title, position, inventoryContainer.items, inventoryContainer.validBlockTags);
-        this.selectedHotbarSlot = inventoryContainer.selectedHotbarSlot;
-    }
+	public InventoryContainer(final UserConnection user, final byte containerId, final BlockPosition position, final InventoryContainer inventoryContainer) {
+		super(user, containerId, inventoryContainer.type, inventoryContainer.title, position, inventoryContainer.items, inventoryContainer.validBlockTags);
+		this.selectedHotbarSlot = inventoryContainer.selectedHotbarSlot;
+	}
 
-    @Override
-    public Item[] getJavaItems() {
-        final InventoryTracker inventoryTracker = this.user.get(InventoryTracker.class);
-        final Item[] inventoryItems = super.getJavaItems();
-        final Item[] armorItems = inventoryTracker.getArmorContainer().getActualJavaItems();
-        final Item[] offhandItems = inventoryTracker.getOffhandContainer().getActualJavaItems();
-        final Container hudContainer = inventoryTracker.getHudContainer();
+	@Override
+	public FullContainerName getFullContainerName(int slot) {
+		if (slot < 9) {
+			return new FullContainerName(ContainerEnumName.HotbarContainer, null);
+		}
 
-        final Item[] combinedItems = StructuredItem.emptyArray(46);
-        System.arraycopy(armorItems, 0, combinedItems, 5, armorItems.length);
-        System.arraycopy(inventoryItems, 9, combinedItems, 9, 27);
-        System.arraycopy(inventoryItems, 0, combinedItems, 36, 9);
-        System.arraycopy(offhandItems, 0, combinedItems, 45, offhandItems.length);
-        for (int i = 0; i < 4; i++) {
-            combinedItems[1 + i] = hudContainer.getJavaItem(28 + i);
-        }
-        return combinedItems;
-    }
+		return new FullContainerName(ContainerEnumName.InventoryContainer, null);
+	}
 
-    @Override
-    public boolean setItems(BedrockItem[] items) {
-        if (items.length != this.size()) {
-            final BedrockItem[] newItems = this.getItems();
-            System.arraycopy(items, 0, newItems, 0, Math.min(items.length, newItems.length));
-            items = newItems;
-        }
-        return super.setItems(items);
-    }
+	@Override
+	public Item[] getJavaItems() {
+		final InventoryTracker inventoryTracker = this.user.get(InventoryTracker.class);
+		final Item[] inventoryItems = super.getJavaItems();
+		final Item[] armorItems = inventoryTracker.getArmorContainer().getActualJavaItems();
+		final Item[] offhandItems = inventoryTracker.getOffhandContainer().getActualJavaItems();
+		final Container hudContainer = inventoryTracker.getHudContainer();
 
-    @Override
-    public int javaSlot(final int slot) {
-        if (slot < 9) {
-            return 36 + slot;
-        } else {
-            return super.javaSlot(slot);
-        }
-    }
+		final Item[] combinedItems = StructuredItem.emptyArray(46);
+		System.arraycopy(armorItems, 0, combinedItems, 5, armorItems.length);
+		System.arraycopy(inventoryItems, 9, combinedItems, 9, 27);
+		System.arraycopy(inventoryItems, 0, combinedItems, 36, 9);
+		System.arraycopy(offhandItems, 0, combinedItems, 45, offhandItems.length);
+		for (int i = 0; i < 4; i++) {
+			combinedItems[1 + i] = hudContainer.getJavaItem(28 + i);
+		}
+		return combinedItems;
+	}
 
-    @Override
-    public byte javaContainerId() {
-        return (byte) ContainerID.CONTAINER_ID_INVENTORY.getValue();
-    }
+	@Override
+	public boolean setItems(BedrockItem[] items) {
+		if (items.length != this.size()) {
+			final BedrockItem[] newItems = this.getItems();
+			System.arraycopy(items, 0, newItems, 0, Math.min(items.length, newItems.length));
+			items = newItems;
+		}
+		return super.setItems(items);
+	}
 
-    public byte getSelectedHotbarSlot() {
-        return this.selectedHotbarSlot;
-    }
+	@Override
+	public int javaSlot(final int bedrockSlot) {
+		if (bedrockSlot < 9) {
+			return 36 + bedrockSlot;
+		} else {
+			return super.javaSlot(bedrockSlot);
+		}
+	}
 
-    public BedrockItem getSelectedHotbarItem() {
-        return this.getItem(this.selectedHotbarSlot);
-    }
+	@Override
+	public int bedrockSlot(final int javaSlot) {
+		if (javaSlot >= 36 && javaSlot < 45) {
+			return javaSlot - 36;
+		}
+		return super.bedrockSlot(javaSlot);
+	}
 
-    public void sendSelectedHotbarSlotToClient() {
-        final PacketWrapper setHeldSlot = PacketWrapper.create(ClientboundPackets1_21_11.SET_HELD_SLOT, this.user);
-        setHeldSlot.write(Types.VAR_INT, (int) this.selectedHotbarSlot);
-        setHeldSlot.send(BedrockProtocol.class);
-    }
+	@Override
+	public boolean handleClick(final int revision, final short slot, final byte button, final ClickType action) {
+		final InventoryTracker inventoryTracker = this.user.get(InventoryTracker.class);
 
-    public void setSelectedHotbarSlot(final byte slot, final PacketWrapper mobEquipment) {
-        final BedrockItem oldItem = this.getItem(this.selectedHotbarSlot);
-        final BedrockItem newItem = this.getItem(slot);
-        this.selectedHotbarSlot = slot;
-        this.onSelectedHotbarSlotChanged(oldItem, newItem, mobEquipment);
-    }
+		if (slot == -999) {
+			return this.handleClickOnContainer(revision, this, -999, slot, button, action, true);
+		}
+		if (slot >= 1 && slot <= 4) {
+			final Container hudContainer = inventoryTracker.getHudContainer();
+			return this.handleClickOnContainer(revision, hudContainer, 27 + slot, slot, button, action, true);
+		}
+		if (slot >= 5 && slot <= 8) {
+			final Container armorContainer = inventoryTracker.getArmorContainer();
+			return this.handleClickOnContainer(revision, armorContainer, slot - 5, slot, button, action, true);
+		}
+		if (slot >= 9 && slot <= 35) {
+			return this.handleClickOnContainer(revision, this, slot, slot, button, action, true);
+		}
+		if (slot >= 36 && slot <= 44) {
+			return this.handleClickOnContainer(revision, this, slot - 36, slot, button, action, true);
+		}
+		if (slot == 45) {
+			final Container offhandContainer = inventoryTracker.getOffhandContainer();
+			return this.handleClickOnContainer(revision, offhandContainer, 0, slot, button, action, true);
+		}
 
-    @Override
-    protected void onSlotChanged(final int slot, final BedrockItem oldItem, final BedrockItem newItem) {
-        super.onSlotChanged(slot, oldItem, newItem);
-        if (slot == this.selectedHotbarSlot) {
-            final PacketWrapper mobEquipment = PacketWrapper.create(ServerboundBedrockPackets.MOB_EQUIPMENT, this.user);
-            this.onSelectedHotbarSlotChanged(oldItem, newItem, mobEquipment);
-            mobEquipment.sendToServer(BedrockProtocol.class);
-        }
-    }
+		return false;
+	}
 
-    private void onSelectedHotbarSlotChanged(final BedrockItem oldItem, final BedrockItem newItem, final PacketWrapper mobEquipment) {
-        if (oldItem.isDifferent(newItem)) {
-            final PacketWrapper interact = PacketWrapper.create(ServerboundBedrockPackets.INTERACT, this.user);
-            interact.write(Types.UNSIGNED_BYTE, (short) InteractPacket_Action.InteractUpdate.getValue()); // action
-            interact.write(BedrockTypes.UNSIGNED_VAR_LONG, 0L); // target entity runtime id
-            interact.write(BedrockTypes.OPTIONAL_POSITION_3F, null); // position
-            interact.sendToServer(BedrockProtocol.class);
-        }
+	@Override
+	public byte javaContainerId() {
+		return (byte) ContainerID.CONTAINER_ID_INVENTORY.getValue();
+	}
 
-        mobEquipment.write(BedrockTypes.UNSIGNED_VAR_LONG, this.user.get(EntityTracker.class).getClientPlayer().runtimeId()); // entity runtime id
-        mobEquipment.write(this.user.get(ItemRewriter.class).itemType(), newItem); // item
-        mobEquipment.write(Types.BYTE, this.selectedHotbarSlot); // slot
-        mobEquipment.write(Types.BYTE, this.selectedHotbarSlot); // selected slot
-        mobEquipment.write(Types.BYTE, this.containerId); // container id
-    }
+	public byte getSelectedHotbarSlot() {
+		return this.selectedHotbarSlot;
+	}
+
+	public BedrockItem getSelectedHotbarItem() {
+		return this.getItem(this.selectedHotbarSlot);
+	}
+
+	public void sendSelectedHotbarSlotToClient() {
+		final PacketWrapper setHeldSlot = PacketWrapper.create(ClientboundPackets1_21_11.SET_HELD_SLOT, this.user);
+		setHeldSlot.write(Types.VAR_INT, (int) this.selectedHotbarSlot);
+		setHeldSlot.send(BedrockProtocol.class);
+	}
+
+	public void setSelectedHotbarSlot(final byte slot, final PacketWrapper mobEquipment) {
+		final BedrockItem oldItem = this.getItem(this.selectedHotbarSlot);
+		final BedrockItem newItem = this.getItem(slot);
+		this.selectedHotbarSlot = slot;
+		this.onSelectedHotbarSlotChanged(oldItem, newItem, mobEquipment);
+	}
+
+	@Override
+	protected void onSlotChanged(final int slot, final BedrockItem oldItem, final BedrockItem newItem) {
+		super.onSlotChanged(slot, oldItem, newItem);
+		if (slot == this.selectedHotbarSlot) {
+			final PacketWrapper mobEquipment = PacketWrapper.create(ServerboundBedrockPackets.MOB_EQUIPMENT, this.user);
+			this.onSelectedHotbarSlotChanged(oldItem, newItem, mobEquipment);
+			mobEquipment.sendToServer(BedrockProtocol.class);
+		}
+	}
+
+	private void onSelectedHotbarSlotChanged(final BedrockItem oldItem, final BedrockItem newItem, final PacketWrapper mobEquipment) {
+		if (oldItem.isDifferent(newItem)) {
+			final PacketWrapper interact = PacketWrapper.create(ServerboundBedrockPackets.INTERACT, this.user);
+			interact.write(Types.UNSIGNED_BYTE, (short) InteractPacket_Action.InteractUpdate.getValue()); // action
+			interact.write(BedrockTypes.UNSIGNED_VAR_LONG, 0L); // target entity runtime id
+			interact.write(BedrockTypes.OPTIONAL_POSITION_3F, null); // position
+			interact.sendToServer(BedrockProtocol.class);
+		}
+
+		mobEquipment.write(BedrockTypes.UNSIGNED_VAR_LONG, this.user.get(EntityTracker.class).getClientPlayer().runtimeId()); // entity runtime id
+		mobEquipment.write(this.user.get(ItemRewriter.class).itemType(), newItem); // item
+		mobEquipment.write(Types.BYTE, this.selectedHotbarSlot); // slot
+		mobEquipment.write(Types.BYTE, this.selectedHotbarSlot); // selected slot
+		mobEquipment.write(Types.BYTE, this.containerId); // container id
+	}
 
 }

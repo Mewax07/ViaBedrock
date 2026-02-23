@@ -39,9 +39,9 @@ Here is an overview of the current and planned features in ViaBedrock.
 - [ ] Client-Authoritative Inventory
 - [ ] Server-Authoritative Inventory
 - [ ] Item data
-- [ ] Block breaking
-- [ ] Block placing
-- [ ] Item use
+- [x] Block breaking
+- [x] Block placing
+- [x] Item use
 - [x] Respawning and dimension switching
 - [x] Form GUIs
 - [x] Scoreboard
